@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A&amp;P Unit 3 Knowledge Check: Brain and Senses</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d2733; --muted:#5b6876; --paper:#ffffff; --wash:#f2f5f8; --line:#d5dce4;
+  --navy:#0b3a66; --sel:#2b5fa8; --sel-wash:#eaf1fb;
+  --ok:#0f7a5c; --ok-wash:#e3f4ee; --miss:#b4233c; --miss-wash:#fbe6ea; --warn:#9a5b00; --warn-wash:#fff4e0;
+  --font:"Atkinson Hyperlegible", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.banner{background:var(--navy);color:#fff;border-radius:8px;padding:14px 18px;text-align:center}
+.banner .course{font-size:.95rem;opacity:.9}
+.banner h1{font-size:1.5rem;margin:4px 0 0}
+.how{margin:14px 0 0;color:var(--muted)}
+button{font-family:var(--font)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.btn{border:1px solid var(--sel);background:var(--sel);color:#fff;border-radius:999px;padding:10px 20px;font-size:1rem;font-weight:700;cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--paper);color:var(--sel)}
+.btn.right{background:var(--ok);border-color:var(--ok)}
+.btn.wrong{background:var(--paper);border-color:var(--miss);color:var(--miss)}
+.btn:disabled{opacity:.45;cursor:default}
+.round{width:44px;height:44px;border-radius:50%;border:none;background:var(--sel);color:#fff;font-size:1.3rem;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.round:disabled{opacity:.35;cursor:default}
+
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;color:var(--muted);font-size:.95rem;margin-top:16px}
+.head label{display:flex;align-items:center;gap:6px}
+.bar{height:6px;background:var(--wash);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.bar span{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+
+.card-stage{perspective:1200px}
+.card{position:relative;width:100%;min-height:260px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s;border:none;background:none;padding:0;font:inherit;color:inherit;display:block}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(20,40,70,.10);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 26px 40px;text-align:center}
+.face.back{transform:rotateY(180deg);background:#fbfcfe}
+.face .q{font-size:1.25rem;font-weight:700;max-width:620px}
+.face .a{font-size:1.5rem;font-weight:700;max-width:620px;color:var(--navy)}
+.face .tag{position:absolute;top:10px;left:14px;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.face .mark{position:absolute;top:10px;right:14px;font-size:.78rem;font-weight:700}
+.face .mark.ok{color:var(--ok)} .face .mark.miss{color:var(--miss)}
+.face .hint{position:absolute;bottom:10px;font-size:.8rem;color:var(--muted)}
+.card-nav{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+.rate{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:44px}
+.rate-note{text-align:center;color:var(--muted);font-size:.9rem;margin:10px 0 0;min-height:1.4em}
+
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.dots button{width:16px;height:16px;border-radius:50%;border:2px solid #8a97a5;background:#fff;padding:0;cursor:pointer}
+.dots button.cur{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel-wash)}
+.dots button.ok{background:var(--ok);border-color:var(--ok)}
+.dots button.miss{background:var(--miss);border-color:var(--miss)}
+.finish{display:none;margin-top:18px;padding:16px;border-radius:8px;background:var(--ok-wash);border:1px solid #b9e0d2}
+.finish.show{display:block}
+.finish h2{margin:0 0 6px;font-size:1.2rem}
+.finish ul{margin:8px 0 0;padding-left:20px}
+.finish li{margin:4px 0}
+.finish li b{color:var(--navy)}
+.finish .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+@media (max-width:520px){.face .q{font-size:1.08rem}.face .a{font-size:1.25rem}.card{min-height:320px}}
+@media (prefers-reduced-motion:reduce){.card,.bar span{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <div class="course">General Anatomy and Physiology</div>
+    <h1>Unit 3 Knowledge Check: Brain and Senses</h1>
+  </div>
+  <p class="how">Read the question and answer it in your head (or out loud). Turn the card to check, then mark whether you got it right. Be honest: the cards you miss come back for another round.</p>
+
+  <div class="head">
+    <span id="pos"></span>
+    <label><input type="checkbox" id="shuffle"> Shuffle</label>
+    <span>Right on the first pass: <b id="score">0</b> / <span id="possible"></span></span>
+  </div>
+  <div class="bar"><span id="bar"></span></div>
+
+  <div class="card-stage">
+    <button class="card" id="card" aria-live="polite">
+      <div class="face front"><span class="tag">Question</span><span class="mark" id="markF"></span><div class="q" id="front"></div><span class="hint">Tap the card or press Space to turn</span></div>
+      <div class="face back"><span class="tag">Answer</span><span class="mark" id="markB"></span><div class="a" id="back"></div><span class="hint">Tap the card or press Space to turn</span></div>
+    </button>
+  </div>
+  <div class="card-nav">
+    <button class="round" id="prev" aria-label="Previous card">&#8249;</button>
+    <div class="rate">
+      <button class="btn" id="turn">&#8635; Turn</button>
+      <button class="btn right" id="gotRight" hidden>I got it right!</button>
+      <button class="btn wrong" id="gotWrong" hidden>I got it wrong</button>
+    </div>
+    <button class="round" id="next" aria-label="Next card">&#8250;</button>
+  </div>
+  <p class="rate-note" id="note"></p>
+  <div class="dots" id="dots"></div>
+
+  <div class="finish" id="finish">
+    <h2 id="finishTitle"></h2>
+    <div id="summary"></div>
+    <div id="missedList"></div>
+    <div class="acts">
+      <button class="btn" id="again" hidden>Practice the ones I missed</button>
+      <button class="btn ghost" id="startOver">Start over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONTENT: the 43 cards of the CVTC General Anatomy and Physiology
+   "Week 8 Knowledge Check (Brain and Senses)" H5P Dialog Cards, questions
+   and answers as CVTC wrote them. Edit here to change content.
+   Each card is [question, answer].
+   ===================================================================== */
+const ITEM = {
+  id: "ap-unit3-brain-senses-cards",
+  cards: [
+    ["Which lobe of the cerebrum is primarily responsible for voluntary motor control?", "Frontal lobe"],
+    ["Which lobe primarily processes visual information?", "Occipital"],
+    ["Which structure serves as the major relay station for sensory information traveling to the cerebral cortex?", "Thalamus"],
+    ["Which structure regulates body temperature, hunger, thirst, and hormone release?", "Hypothalamus"],
+    ["Damage to the cerebellum would most likely affect:", "Balance and coordination"],
+    ["Which cranial nerve carries visual information to the brain?", "Optic nerve (CN II)"],
+    ["Which cranial nerve primarily controls facial expression?", "Facial nerve (CN VII)"],
+    ["Which cranial nerve is responsible for hearing and equilibrium?", "Vestibulocochlear nerve (CN VIII)"],
+    ["Which cranial nerve provides extensive parasympathetic innervation to the heart, lungs, and digestive organs?", "Vagus nerve (CN X)"],
+    ["The hypoglossal nerve primarily controls:", "Tongue movement"],
+    ["Which division prepares the body for emergency situations?", "Sympathetic"],
+    ["Which cells are responsible for color vision?", "Cones"],
+    ["Which structure changes shape to focus light onto the retina?", "Lens"],
+    ["Hearing receptors are located within the:", "Cochlea"],
+    ["Which brain region contains centers that regulate breathing and heart rate?", "Medulla oblongata"],
+    ["Which structure connects the right and left cerebral hemispheres?", "Corpus callosum"],
+    ["Cerebrospinal fluid primarily functions to:", "Cushion and protect the brain and spinal cord"],
+    ["A patient cannot smell coffee after recovering from a head injury. Which cranial nerve is most likely damaged?", "Olfactory nerve (CN I)"],
+    ["Which cranial nerve provides sensation from the face and controls muscles of chewing?", "Trigeminal nerve (CN V)"],
+    ["Which cranial nerve is tested when a healthcare provider asks a patient to shrug their shoulders?", "Accessory nerve (CN XI)"],
+    ["Which structure controls the amount of light entering the eye?", "Iris"],
+    ["The transparent structure that focuses most incoming light is the:", "Cornea"],
+    ["Rod cells are most active during:", "Dim light"],
+    ["The blind spot occurs because the:", "Optic nerve exits the retina where there are no photoreceptors"],
+    ["Which structure equalizes air pressure across the tympanic membrane?", "Auditory (Eustachian) tube"],
+    ["A patient has difficulty maintaining balance but has normal muscle strength. Which brain structure is most likely affected?", "Cerebellum"],
+    ["A medication causes dry mouth, dilated pupils, and increased heart rate. It most likely stimulates which division of the autonomic nervous system?", "Sympathetic"],
+    ["Which lobe is primarily responsible for hearing and language comprehension?", "Temporal lobe"],
+    ["The brainstem consists of which three structures?", "Midbrain, pons, medulla oblongata"],
+    ["Which structure helps regulate sleep and arousal?", "Reticular formation"],
+    ["Damage to the vagus nerve could interfere with:", "Heart rate regulation"],
+    ["Which structure changes the shape of the lens during accommodation?", "Ciliary muscle"],
+    ["Which part of the retina provides the sharpest visual acuity?", "Fovea centralis"],
+    ["Which condition occurs when the lens loses elasticity with age?", "Presbyopia"],
+    ["Which condition results from increased intraocular pressure that can damage the optic nerve?", "Glaucoma"],
+    ["Which structure separates the right and left cerebral hemispheres?", "Longitudinal fissure"],
+    ["White matter appears white because it contains:", "Myelin"],
+    ["The optic disc is also called the:", "Blind spot"],
+    ["Which fluid-filled structure contains the semicircular canals, vestibule, and cochlea?", "Inner ear"],
+    ["Which lobe is primarily responsible for personality, judgment, and decision-making?", "Frontal lobe"],
+    ["Which structure regulates emotions and helps form memories?", "Limbic system"],
+    ["Which structure acts as the bridge between the cerebrum and cerebellum?", "Pons"],
+    ["Which cerebral hemisphere controls the muscles on the right side of the body?", "Left hemisphere."]
+  ]
+};
+
+/* ===================================================================== */
+const $ = id => document.getElementById(id);
+const N = ITEM.cards.length;
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(d){ try { const v = localStorage.getItem(ITEM.id); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(v){ try { localStorage.setItem(ITEM.id, JSON.stringify(v)); } catch(e){} }
+};
+
+/* first[i]: how card i was marked the first time it was rated (true / false / null): the score.
+   now[i]:   how it was marked most recently; a later round can turn a miss into a right.
+   deck:     the cards of the current round, in order; pos: the place in it. */
+let S, flipped = false;
+
+function fresh(){
+  return { first: Array(N).fill(null), now: Array(N).fill(null), deck: ITEM.cards.map((_, i) => i),
+           pos: 0, round: 1, reported: false, seconds: 0, shuffle: false };
+}
+function load(){
+  const s = store.get(null);
+  const ok = s && Array.isArray(s.first) && s.first.length === N && Array.isArray(s.now) && s.now.length === N
+    && Array.isArray(s.deck) && s.deck.length > 0 && s.deck.every(i => Number.isInteger(i) && i >= 0 && i < N);
+  S = ok ? s : fresh();
+  S.pos = Math.max(0, Math.min(S.deck.length - 1, S.pos | 0));
+  $('shuffle').checked = !!S.shuffle;
+}
+const save = () => store.set(S);
+
+/* Time on the page, counted only while it is open, so a card set left overnight is not hours long. */
+let tick = Date.now();
+function addTime(){ const t = Date.now(); if (!S.reported) S.seconds += Math.min(60, (t - tick) / 1000); tick = t; }
+
+const roundDone = () => S.deck.every(i => S.now[i] != null && (S.round === 1 || S.roundSeen.includes(i)));
+
+function show(){
+  const i = S.deck[S.pos], [q, a] = ITEM.cards[i];
+  flipped = false;
+  $('card').classList.remove('flipped');
+  $('front').textContent = q; $('back').textContent = a;
+  render();
+}
+function render(){
+  const i = S.deck[S.pos];
+  const rated = S.round === 1 ? S.now[i] != null : S.roundSeen.includes(i);
+  const mark = !rated ? '' : S.now[i] ? 'Got it' : 'Missed';
+  ['markF', 'markB'].forEach(id => { $(id).textContent = mark; $(id).className = 'mark ' + (S.now[i] ? 'ok' : 'miss'); });
+  $('turn').hidden = flipped;
+  $('gotRight').hidden = $('gotWrong').hidden = !flipped;
+  $('note').textContent = flipped ? (rated ? 'You can change your mark for this round.' : '') : '';
+  $('prev').disabled = S.pos === 0;
+  $('next').disabled = S.pos === S.deck.length - 1;
+  $('pos').textContent = (S.round > 1 ? 'Round ' + S.round + ' · ' : '') + 'Card ' + (S.pos + 1) + ' of ' + S.deck.length;
+  $('possible').textContent = N;
+  $('score').textContent = S.first.filter(v => v === true).length;
+  const done = S.deck.filter(k => S.round === 1 ? S.now[k] != null : S.roundSeen.includes(k)).length;
+  $('bar').style.width = (done / S.deck.length * 100) + '%';
+  const dots = $('dots'); dots.innerHTML = '';
+  S.deck.forEach((k, p) => {
+    const d = document.createElement('button');
+    d.setAttribute('aria-label', 'Go to card ' + (p + 1));
+    const r = S.round === 1 ? S.now[k] != null : S.roundSeen.includes(k);
+    if (r) d.classList.add(S.now[k] ? 'ok' : 'miss');
+    if (p === S.pos) d.classList.add('cur');
+    d.addEventListener('click', () => { S.pos = p; save(); show(); });
+    dots.append(d);
+  });
+  renderFinish();
+}
+
+function flip(){ flipped = !flipped; $('card').classList.toggle('flipped', flipped); render(); }
+
+function rate(right){
+  addTime();
+  const i = S.deck[S.pos];
+  if (S.first[i] == null) S.first[i] = right;
+  /* Changing a mark in round 1 changes the first-pass score too, until the round is reported. */
+  else if (S.round === 1 && !S.reported) S.first[i] = right;
+  S.now[i] = right;
+  if (S.round > 1 && !S.roundSeen.includes(i)) S.roundSeen.push(i);
+  const finished = roundDone();
+  if (finished && !S.reported) report();
+  if (!finished) {
+    /* On to the next card of this round that still needs a mark. */
+    const need = p => { const k = S.deck[p]; return S.round === 1 ? S.now[k] == null : !S.roundSeen.includes(k); };
+    let p = -1;
+    for (let step = 1; step <= S.deck.length; step++) { const c = (S.pos + step) % S.deck.length; if (need(c)) { p = c; break; } }
+    if (p >= 0) S.pos = p;
+    save(); show();
+  } else { save(); render(); $('finish').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+}
+
+function report(){
+  S.reported = true;
+  const missed = ITEM.cards.map((c, i) => i).filter(i => S.first[i] === false);
+  try {
+    window.parent.postMessage({source: 'bloom-practice', activity: ITEM.id, type: 'complete',
+      total: N, firstTry: N - missed.length, misses: missed.length,
+      missedTerms: missed.map(i => ITEM.cards[i][0]), seconds: Math.round(S.seconds)}, '*');
+  } catch(e) {}
+}
+
+function renderFinish(){
+  const fin = roundDone();
+  $('finish').classList.toggle('show', fin);
+  if (!fin) return;
+  const firstRight = S.first.filter(v => v === true).length;
+  const still = ITEM.cards.map((c, i) => i).filter(i => S.now[i] === false);
+  $('finishTitle').textContent = still.length ? 'Round ' + S.round + ' complete' : 'You know all ' + N + ' cards';
+  $('summary').textContent = 'You got ' + firstRight + ' of ' + N + ' right on your first pass ('
+    + Math.round(firstRight / N * 100) + '%).'
+    + (S.round > 1 ? ' ' + (still.length ? still.length + (still.length === 1 ? ' card is' : ' cards are') + ' still giving you trouble.' : 'Every card you missed is now marked right.') : '');
+  const ml = $('missedList'); ml.innerHTML = '';
+  if (still.length) {
+    const p = document.createElement('p'); p.style.margin = '10px 0 0'; p.textContent = 'Review these:';
+    const ul = document.createElement('ul');
+    still.forEach(i => {
+      const li = document.createElement('li'), b = document.createElement('b');
+      b.textContent = ITEM.cards[i][1];
+      li.append(document.createTextNode(ITEM.cards[i][0] + ' '), b);
+      ul.append(li);
+    });
+    ml.append(p, ul);
+  }
+  $('again').hidden = !still.length;
+  $('again').textContent = 'Practice the ' + (still.length === 1 ? 'one' : still.length) + ' I missed';
+}
+
+$('card').addEventListener('click', flip);
+$('turn').addEventListener('click', flip);
+$('gotRight').addEventListener('click', () => rate(true));
+$('gotWrong').addEventListener('click', () => rate(false));
+$('prev').addEventListener('click', () => { if (S.pos > 0) { S.pos--; save(); show(); } });
+$('next').addEventListener('click', () => { if (S.pos < S.deck.length - 1) { S.pos++; save(); show(); } });
+$('again').addEventListener('click', () => {
+  const still = ITEM.cards.map((c, i) => i).filter(i => S.now[i] === false);
+  S.deck = S.shuffle ? shuffled(still) : still;
+  S.round++; S.roundSeen = []; S.pos = 0;
+  save(); show(); window.scrollTo({top: 0, behavior: 'smooth'});
+});
+$('startOver').addEventListener('click', () => {
+  const sh = S.shuffle;
+  S = fresh(); S.shuffle = sh;
+  if (sh) S.deck = shuffled(S.deck);
+  tick = Date.now();
+  save(); show(); window.scrollTo({top: 0, behavior: 'smooth'});
+});
+$('shuffle').addEventListener('change', () => {
+  S.shuffle = $('shuffle').checked;
+  /* Reorder the cards of this round; marks already given are kept. */
+  const cur = S.deck[S.pos];
+  S.deck = S.shuffle ? shuffled(S.deck) : S.deck.slice().sort((a, b) => a - b);
+  S.pos = S.shuffle ? 0 : S.deck.indexOf(cur);
+  save(); show();
+});
+document.addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') $('next').click();
+  else if (e.key === 'ArrowLeft') $('prev').click();
+  else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); flip(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { addTime(); save(); } else tick = Date.now(); });
+
+load();
+if (!S.roundSeen) S.roundSeen = [];
+show();
+</script>
+</body>
+</html>
