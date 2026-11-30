@@ -28,6 +28,12 @@ export const HOSTED_ACTIVITY_PAGES: { path: string; title: string; height?: numb
     title: "Muscle lab: how muscles are named, explore the models, name the muscle",
     height: 1400,
   },
+  // Self-marked flashcards. The finish panel lists the missed cards; about a dozen fit before the frame scrolls.
+  {
+    path: "/activities/ap-unit3-brain-senses-cards.html",
+    title: "Unit 3 knowledge check: brain and senses flashcards",
+    height: 1500,
+  },
 ];
 
 /** Iframe height for an activity url: the hosted page's own, else the default. */

@@ -1,0 +1,13 @@
+{
+  "name": "anatomy-u3-activity-brain-senses-cards",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Anatomy and Physiology",
+  "activity": {
+    "kind": "interactive",
+    "title": "Unit 3 knowledge check: brain and senses flashcards",
+    "url": "/activities/ap-unit3-brain-senses-cards.html",
+    "instructions": "43 flashcards on the brain, the cranial nerves, the autonomic nervous system, the eye, and the ear. Answer each question in your head, turn the card to check, then mark whether you got it right. The activity is done when every card is marked once; the number you got right on that first pass is what your teacher sees. After that you can practice the ones you missed as many times as you like.",
+    "targets": ["U3"],
+    "published": true
+  }
+}

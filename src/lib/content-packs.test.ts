@@ -47,6 +47,7 @@ beforeAll(async () => {
   await db.insert(schema.learningTargets).values([
     { courseId: course.id, code: "U1", title: "Unit 1" },
     { courseId: course.id, code: "U2", title: "Unit 2" },
+    { courseId: course.id, code: "U3", title: "Unit 3" },
   ]);
   // Jon's Physical Science A course has per-unit codes U1.LT1 … U1.LT4 (scripts/courses/physical-science.ts).
   [ps] = await db
@@ -1117,6 +1118,33 @@ describe("content packs", () => {
         .from(schema.activityTargets)
         .where(eq(schema.activityTargets.activityId, muscleAct.id))
     ).toEqual([{ activityId: muscleAct.id, learningTargetId: u2.id }]);
+    // The brain and senses flashcards (Nov 30 2026), from the CVTC H5P dialog cards: created on U3.
+    const cards = first.find((o) => o.name === "anatomy-u3-activity-brain-senses-cards")!;
+    expect(cards.status).toBe("applied");
+    if (cards.status === "applied") {
+      expect(cards.summary).toMatchObject({
+        activity: { reused: false, targets: 1, published: true },
+        errors: [],
+      });
+    }
+    const [cardsAct] = await db
+      .select()
+      .from(schema.relearningActivities)
+      .where(eq(schema.relearningActivities.url, "/activities/ap-unit3-brain-senses-cards.html"));
+    expect(cardsAct).toMatchObject({
+      kind: "interactive",
+      courseId: ids.course,
+      isPublished: true,
+    });
+    const unit3 = (await db.query.learningTargets.findFirst({
+      where: eq(schema.learningTargets.code, "U3"),
+    }))!;
+    expect(
+      await db
+        .select()
+        .from(schema.activityTargets)
+        .where(eq(schema.activityTargets.activityId, cardsAct.id))
+    ).toEqual([{ activityId: cardsAct.id, learningTargetId: unit3.id }]);
     // Second run: nothing changes, and a retake count changed in the builder is kept.
     const bctTest = (await db.query.assessments.findFirst({
       where: eq(schema.assessments.title, "Unit 2 Test: Biochemistry"),
