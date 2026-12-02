@@ -558,6 +558,62 @@ describe("content packs", () => {
       .where(eq(schema.assessmentSections.assessmentId, lecture.id));
     expect(lectureSections.length).toBeGreaterThan(1);
     expect(lectureSections.every((sec) => sec.learningTargetId)).toBe(true);
+    // Unit 3 Lecture Exam (Dec 2 2026): 80 auto-graded questions in target sections, then the four
+    // written responses in their own target sections at the end ("all the short answer questions
+    // at the end of the exam").
+    const u3Out = first.find((o) => o.name === "anatomy-u3-test-lecture")!;
+    expect(u3Out.status).toBe("applied");
+    if (u3Out.status === "applied")
+      expect(u3Out.summary).toMatchObject({ questions: 84, assignedTo: [], errors: [] });
+    const u3Exam = (await db.query.assessments.findFirst({
+      where: eq(schema.assessments.title, "Unit 3 Lecture Exam"),
+    }))!;
+    expect(u3Exam).toMatchObject({ type: "summative", isPublished: true });
+    const u3Items = await db
+      .select({
+        section: schema.assessmentSections.title,
+        targetId: schema.assessmentSections.learningTargetId,
+        type: schema.questions.type,
+        points: schema.questions.points,
+      })
+      .from(schema.assessmentQuestions)
+      .innerJoin(
+        schema.assessmentSections,
+        eq(schema.assessmentSections.id, schema.assessmentQuestions.sectionId)
+      )
+      .innerJoin(schema.questions, eq(schema.questions.id, schema.assessmentQuestions.questionId))
+      .where(eq(schema.assessmentSections.assessmentId, u3Exam.id))
+      .orderBy(schema.assessmentSections.sortOrder, schema.assessmentQuestions.sortOrder);
+    expect(u3Items).toHaveLength(84);
+    expect(u3Items.reduce((sum, q) => sum + q.points, 0)).toBe(100);
+    expect(u3Items.every((q) => q.targetId)).toBe(true);
+    expect(u3Items.slice(0, 80).every((q) => q.type !== "extended_response")).toBe(true);
+    expect(u3Items.slice(80).every((q) => q.type === "extended_response")).toBe(true);
+    expect(u3Items.slice(80).every((q) => q.section.endsWith("· Written response"))).toBe(true);
+    // Lab Practical II (Dec 2 2026): 50 two-point picture fill-ins in Jon's order, one try.
+    const lp2Out = first.find((o) => o.name === "anatomy-u3-test-lab-practical-2")!;
+    expect(lp2Out.status).toBe("applied");
+    if (lp2Out.status === "applied")
+      expect(lp2Out.summary).toMatchObject({ questions: 50, assignedTo: [], errors: [] });
+    expect(
+      await db.query.assessments.findFirst({
+        where: eq(schema.assessments.title, "Lab Practical II"),
+      })
+    ).toMatchObject({ type: "formative", attemptLimit: 1, isPublished: true });
+    const lp2Qs = await db
+      .select()
+      .from(schema.questions)
+      .where(sql`${schema.questions.externalId} like 'ANAT-LP2-%'`);
+    expect(lp2Qs).toHaveLength(50);
+    expect(
+      lp2Qs.every(
+        (q) =>
+          q.type === "fill_blank" &&
+          q.points === 2 &&
+          q.mediaUrl?.startsWith("/quiz-images/anatomy-u3-test-lab-practical-2/lp2_q") &&
+          existsSync(join(process.cwd(), "public", q.mediaUrl))
+      )
+    ).toBe(true);
     const labQs = await db
       .select()
       .from(schema.questions)

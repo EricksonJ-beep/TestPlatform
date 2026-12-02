@@ -1,0 +1,14 @@
+{
+  "name": "anatomy-u3-test-lab-practical-2",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Anatomy and Physiology",
+  "unit": "Lab Practicals",
+  "bank": "AP · Lab Practicals · Lab Practical II",
+  "assessment": {
+    "title": "Lab Practical II",
+    "type": "formative",
+    "attemptLimit": 1,
+    "instructions": "Welcome to Lab Practical II. This lab practical has 50 fill-in-the-blank identification questions, each worth 2 points: muscles, the brain and spinal cord, the eye and ear, the heart, blood cells, and endocrine glands. No word banks, books, notes, Internet, or resources of any kind may be used. Spelling counts. This is a timed exam and must be completed in 60 minutes."
+  },
+  "assign": []
+}

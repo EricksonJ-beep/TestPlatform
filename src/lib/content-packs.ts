@@ -26,7 +26,7 @@ import { parseCsvRecords } from "@/lib/csv";
 import { parseQuestionRecords } from "@/lib/import/question-csv";
 import { finalizeAttempt } from "@/lib/attempts";
 import { commitImport } from "@/lib/import/question-import";
-import { insertTargetSections } from "@/lib/target-sections";
+import { insertTargetSections, insertTargetSectionsWrittenLast } from "@/lib/target-sections";
 import { relearningIssues, type PackRelearning } from "@/lib/relearning-pack";
 import { writeRelearningOption } from "@/lib/relearning-write";
 
@@ -73,6 +73,11 @@ export type PackDefinition = {
     instructions?: string;
     /** Attempts the assign dialog starts from; default 3 on a formative, none otherwise. */
     attemptLimit?: number;
+    /**
+     * Summative only (Jon, Dec 2 2026): the extended responses come after every auto-graded
+     * question, in their own target sections at the end, instead of inside each target's section.
+     */
+    writtenLast?: boolean;
     /**
      * Summative only (Jon, Oct 30 2026): target code → the pool a targeted retake of that
      * target's section draws fresh questions from. Set on every deploy for a section that has
@@ -679,8 +684,10 @@ async function applyQuiz(
       assessmentId = a.id;
       // A summative is one section per learning target (PLAN.md §3.4): its targets score it,
       // decide its corrections, and scope its retake (Jon, Oct 20 2026).
-      if (def.assessment.type === "summative") await insertTargetSections(a.id, questionIds);
-      else {
+      if (def.assessment.type === "summative") {
+        if (def.assessment.writtenLast) await insertTargetSectionsWrittenLast(a.id, questionIds);
+        else await insertTargetSections(a.id, questionIds);
+      } else {
         const [sec] = await db
           .insert(schema.assessmentSections)
           .values({ assessmentId: a.id, title: "Questions", sortOrder: 0 })

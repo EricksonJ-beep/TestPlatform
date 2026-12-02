@@ -1,0 +1,14 @@
+{
+  "name": "anatomy-u3-test-lecture",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Anatomy and Physiology",
+  "unit": "Unit 3",
+  "bank": "AP · Unit 3 Lecture Exam",
+  "assessment": {
+    "title": "Unit 3 Lecture Exam",
+    "type": "summative",
+    "writtenLast": true,
+    "instructions": "84 questions on Unit 3: the nervous system (organization, neuroglia and neurons, nerve impulses and reflexes, the brain, spinal cord, and cranial nerves, and the somatic and autonomic divisions) and the senses (the somatic senses, smell, taste, the eye, and the ear). The 80 multiple-choice and true/false questions are worth 1 point each. The four written responses come last; they are worth 5 points each and are graded by your teacher. You may not use books, notes, the Internet, or resources of any kind. Written answers must be your own thoughts, your own knowledge, and your own words."
+  },
+  "assign": []
+}
