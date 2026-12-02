@@ -84,31 +84,33 @@ export async function loadQuestionTargets(questionIds: string[]): Promise<Map<st
 
 /**
  * A new summative's sections from its questions: one per target, in target order. A question
- * with no target puts the whole test in one "Questions" section, as before.
+ * with no target puts the whole test in one "Questions" section, as before. Returns how many
+ * sections it made.
  */
 export async function insertTargetSections(
   assessmentId: string,
-  questionIds: string[]
-): Promise<void> {
+  questionIds: string[],
+  opts: { firstOrder?: number; titleSuffix?: string } = {}
+): Promise<number> {
   const groups = groupByTarget(
     questionIds.map((questionId) => ({ questionId })),
     await loadQuestionTargets(questionIds)
   );
   const sections = groups
     ? groups.map((g) => ({
-        title: targetSectionTitle(g.target),
+        title: targetSectionTitle(g.target) + (opts.titleSuffix ?? ""),
         learningTargetId: g.target.id as string | null,
         questionIds: g.items.map((i) => i.questionId),
       }))
     : [{ title: "Questions", learningTargetId: null, questionIds }];
-  for (const [order, s] of sections.entries()) {
+  for (const [i, s] of sections.entries()) {
     const [sec] = await db
       .insert(schema.assessmentSections)
       .values({
         assessmentId,
         title: s.title,
         learningTargetId: s.learningTargetId,
-        sortOrder: order,
+        sortOrder: (opts.firstOrder ?? 0) + i,
       })
       .returning({ id: schema.assessmentSections.id });
     await db
@@ -117,6 +119,42 @@ export async function insertTargetSections(
         s.questionIds.map((questionId, i) => ({ sectionId: sec.id, questionId, sortOrder: i }))
       );
   }
+  return sections.length;
+}
+
+/**
+ * Written responses last (Jon, Dec 2 2026: Unit 3 Lecture Exam, "all the short answer questions
+ * at the end of the exam"). The auto-graded questions fill the usual target sections; the
+ * extended responses follow in their own sections, still one target each, so every question
+ * keeps scoring under its own target.
+ */
+export async function insertTargetSectionsWrittenLast(
+  assessmentId: string,
+  questionIds: string[]
+): Promise<void> {
+  const written = new Set(
+    questionIds.length
+      ? (
+          await db
+            .select({ id: schema.questions.id })
+            .from(schema.questions)
+            .where(
+              and(
+                inArray(schema.questions.id, questionIds),
+                eq(schema.questions.type, "extended_response")
+              )
+            )
+        ).map((q) => q.id)
+      : []
+  );
+  const first = questionIds.filter((id) => !written.has(id));
+  const last = questionIds.filter((id) => written.has(id));
+  const n = first.length ? await insertTargetSections(assessmentId, first) : 0;
+  if (last.length)
+    await insertTargetSections(assessmentId, last, {
+      firstOrder: n,
+      titleSuffix: " · Written response",
+    });
 }
 
 /**
