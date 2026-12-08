@@ -502,7 +502,7 @@ export function TestRunner({ payload }: { payload: RunnerPayload }) {
                 {q.points} {q.points === 1 ? "point" : "points"}
               </span>
             </div>
-            {q.stimulus ? <StimulusPanel stimulus={q.stimulus} pinned /> : null}
+            {q.stimulus ? <StimulusPanel stimulus={q.stimulus} /> : null}
             <article className="rounded-lg border border-border bg-card px-5 py-4">
               <RichText text={q.stem} as="p" className="text-[15px] leading-relaxed" />
               <QuestionMedia mediaUrl={q.mediaUrl} mediaAlt={q.mediaAlt} videoUrl={q.videoUrl} />

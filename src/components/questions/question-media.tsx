@@ -1,4 +1,13 @@
 /**
+ * How a picture sits on a test, corrections, or review screen (Jon, Dec 8 2026: "the image first
+ * scales with how big the screen it's on, and… stays instead of coming down with you"). It grows
+ * to the width of its panel and shrinks with the screen, never taller than 45% of the screen's
+ * height, so on a Chromebook the picture and its question fit together. It scrolls with the page.
+ */
+export const SCREEN_FIT_IMAGE =
+  "mx-auto block h-auto max-h-[45dvh] w-auto max-w-full rounded-md bg-white object-contain";
+
+/**
  * A question's picture and video, the same on every screen that shows a question (hardening
  * plan H6.1 and H6.6, Nov 9 2026). Each runner had its own copy, so the picture never had a
  * description for screen readers, and corrections and the practice check left the video out.
@@ -11,7 +20,7 @@ export function QuestionMedia({
   mediaUrl,
   mediaAlt,
   videoUrl,
-  imageClassName = "max-h-96 max-w-full rounded-md bg-white",
+  imageClassName = SCREEN_FIT_IMAGE,
 }: {
   mediaUrl?: string | null;
   mediaAlt?: string | null;

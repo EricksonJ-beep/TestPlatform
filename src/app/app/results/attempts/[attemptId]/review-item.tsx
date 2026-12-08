@@ -10,6 +10,7 @@ import { StimulusPanel } from "@/components/stimulus/stimulus-panel";
 import { TargetChip } from "@/components/targets/target-chip";
 import { Button } from "@/components/ui/button";
 import { GradeForm } from "../../grade-form";
+import { SCREEN_FIT_IMAGE } from "@/components/questions/question-media";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
@@ -91,7 +92,7 @@ export function ReviewItemCard({
       {item.mediaUrl ? (
         <div className="mt-3 rounded-lg bg-brand-soft p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.mediaUrl} alt="" className="max-h-72 max-w-full rounded-md bg-white" />
+          <img src={item.mediaUrl} alt="" className={SCREEN_FIT_IMAGE} />
         </div>
       ) : null}
 

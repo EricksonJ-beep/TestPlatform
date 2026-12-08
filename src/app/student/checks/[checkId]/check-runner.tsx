@@ -203,7 +203,7 @@ export function CheckRunner({ payload }: { payload: CheckRunnerPayload }) {
               {q.target ? <TargetChip code={q.target.code} title={q.target.title} /> : null}
               <span>· Your first answer counts</span>
             </div>
-            {q.stimulus ? <StimulusPanel stimulus={q.stimulus} pinned /> : null}
+            {q.stimulus ? <StimulusPanel stimulus={q.stimulus} /> : null}
             <article className="rounded-lg border border-border bg-card px-5 py-4">
               <RichText text={q.stem} as="p" className="text-[15px] leading-relaxed" />
               <QuestionMedia mediaUrl={q.mediaUrl} mediaAlt={q.mediaAlt} videoUrl={q.videoUrl} />

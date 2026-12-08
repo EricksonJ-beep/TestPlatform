@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import { RichText } from "@/components/rich-text";
+import { SCREEN_FIT_IMAGE } from "@/components/questions/question-media";
 import type { StimulusInfo } from "@/lib/stimulus-groups";
 
 function youTubeEmbed(url: string): string | null {
@@ -13,30 +14,23 @@ function youTubeEmbed(url: string): string | null {
 
 /**
  * The shared stimulus rendered once above its question group: a passage, image,
- * video, or audio clip in the soft panel from PLAN.md §5. `pinned` keeps it
- * visible while paging through questions one at a time.
+ * video, or audio clip in the soft panel from PLAN.md §5. It scrolls with the page: it used to
+ * stay pinned under the top bar, which on a Chromebook left a thin strip for the question
+ * (Jon, Dec 8 2026). Its picture is sized to the screen (`SCREEN_FIT_IMAGE`).
  */
 export function StimulusPanel({
   stimulus,
   count,
-  pinned = false,
   className,
 }: {
   stimulus: StimulusInfo;
   count?: number;
-  pinned?: boolean;
   className?: string;
 }) {
   const embed =
     stimulus.mediaUrl && stimulus.kind === "video" ? youTubeEmbed(stimulus.mediaUrl) : null;
   return (
-    <figure
-      className={cn(
-        "text-brand-ink rounded-lg bg-brand-soft px-4 py-3",
-        pinned && "sticky top-14 z-[5] shadow-sm",
-        className
-      )}
-    >
+    <figure className={cn("text-brand-ink rounded-lg bg-brand-soft px-4 py-3", className)}>
       <figcaption className="mb-2 flex items-baseline gap-2 text-xs font-medium tracking-wide text-brand-deep uppercase">
         <span>{stimulus.title || "Shared stimulus"}</span>
         {count ? (
@@ -54,11 +48,7 @@ export function StimulusPanel({
       ) : null}
       {stimulus.kind === "image" && stimulus.mediaUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={stimulus.mediaUrl}
-          alt={stimulus.title ?? ""}
-          className="max-h-96 max-w-full rounded-md bg-white"
-        />
+        <img src={stimulus.mediaUrl} alt={stimulus.title ?? ""} className={SCREEN_FIT_IMAGE} />
       ) : null}
       {stimulus.kind === "video" && stimulus.mediaUrl ? (
         embed ? (

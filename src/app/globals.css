@@ -289,3 +289,56 @@ body:has(.bloom-home) :focus-visible {
     animation: none;
   }
 }
+
+/*
+ * Loading skeletons (Jon, Dec 8 2026: "things load with a template like how X, Facebook, Instagram…
+ * do it like how Facebook loads"). Grey shapes in the page's layout with one light band that sweeps
+ * left to right. The gradient is fixed to the screen, not to each shape, so every shape on the page
+ * shimmers as one wave, the way Facebook's feed does. Still grey with no sweep under reduced motion.
+ */
+@keyframes bloom-shimmer {
+  from {
+    background-position: -100vw 0;
+  }
+  to {
+    background-position: 100vw 0;
+  }
+}
+.bloom-bone {
+  background-color: #ebe8f4;
+  background-image: linear-gradient(
+    90deg,
+    #ebe8f4 0%,
+    #ebe8f4 35%,
+    #f8f7fd 50%,
+    #ebe8f4 65%,
+    #ebe8f4 100%
+  );
+  background-size: 100vw 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bloom-bone {
+    animation: bloom-shimmer 1.5s linear infinite;
+  }
+}
+.bloom-bone-dark {
+  background-color: #2c2559;
+  background-image: linear-gradient(
+    90deg,
+    #2c2559 0%,
+    #2c2559 35%,
+    #3a3270 50%,
+    #2c2559 65%,
+    #2c2559 100%
+  );
+  background-size: 100vw 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bloom-bone-dark {
+    animation: bloom-shimmer 1.5s linear infinite;
+  }
+}
