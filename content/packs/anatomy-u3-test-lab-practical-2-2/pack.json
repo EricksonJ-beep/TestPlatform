@@ -1,0 +1,29 @@
+{
+  "name": "anatomy-u3-test-lab-practical-2-2",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Anatomy and Physiology",
+  "unit": "Lab Practicals",
+  "bank": "AP · Lab Practicals · Lab Practical II",
+  "fromBank": [
+    "ANAT-LP2-005",
+    "ANAT-LP2-011",
+    "ANAT-LP2-015",
+    "ANAT-LP2-019",
+    "ANAT-LP2-024",
+    "ANAT-LP2-026",
+    "ANAT-LP2-027",
+    "ANAT-LP2-028",
+    "ANAT-LP2-029",
+    "ANAT-LP2-030",
+    "ANAT-LP2-036",
+    "ANAT-LP2-048",
+    "ANAT-LP2-050"
+  ],
+  "assessment": {
+    "title": "Lab Practical 2.2",
+    "type": "summative",
+    "attemptLimit": 1,
+    "instructions": "Welcome to Lab Practical 2.2, the second half of Lab Practical II. This lab practical has 13 fill-in-the-blank identification questions, each worth 2 points: endocrine glands, the heart and its vessels, and blood cells. No word banks, books, notes, Internet, or resources of any kind may be used. Spelling counts. This is a timed exam and must be completed in 60 minutes."
+  },
+  "assign": []
+}

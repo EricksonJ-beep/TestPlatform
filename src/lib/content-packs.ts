@@ -57,6 +57,14 @@ export type PackDefinition = {
   unit?: string;
   /** The bank the CSV imports into; absent for an activity-only pack. */
   bank?: string;
+  /**
+   * Build the assessment from questions already in `bank`, by external_id, in this order, and
+   * import nothing (the pack has no questions.csv). Jon, Dec 8 2026: Lab Practical II split into
+   * 2.1 before Christmas break and 2.2 after, on the same questions as the complete practical, so
+   * every result stays on one question row. Applied only once every listed question is live in the
+   * bank; otherwise the pack is skipped and tried again next deploy.
+   */
+  fromBank?: string[];
   /** Earlier names this pack's bank went by; a bank still using one is renamed to `bank` on deploy. */
   formerBankNames?: string[];
   /**
@@ -70,6 +78,12 @@ export type PackDefinition = {
     /** Earlier titles; an assessment still using one is renamed to `title` on deploy. */
     formerTitles?: string[];
     type: "practice" | "formative" | "summative";
+    /**
+     * The type the pack first built it as (Jon, Dec 8 2026: the lab practicals belong under Tests,
+     * not Quizzes). An assessment still this type is changed to `type` on deploy; a summative made
+     * this way is split into target sections by the deploy's next step (scripts/summative-targets.ts).
+     */
+    formerType?: "practice" | "formative" | "summative";
     instructions?: string;
     /** Attempts the assign dialog starts from; default 3 on a formative, none otherwise. */
     attemptLimit?: number;
@@ -261,6 +275,20 @@ async function syncNames(def: PackDefinition, teacherId: string): Promise<string
         .where(eq(schema.assessments.id, old.id));
       renamed.push(`assessment "${old.title}" → "${a.title}"`);
     }
+  }
+  if (a?.formerType && a.formerType !== a.type) {
+    const changed = await db
+      .update(schema.assessments)
+      .set({ type: a.type })
+      .where(
+        and(
+          eq(schema.assessments.ownerId, teacherId),
+          sql`lower(${schema.assessments.title}) = ${key(a.title)}`,
+          eq(schema.assessments.type, a.formerType)
+        )
+      )
+      .returning({ id: schema.assessments.id });
+    if (changed.length) renamed.push(`assessment "${a.title}" ${a.formerType} → ${a.type}`);
   }
   return renamed;
 }
@@ -592,6 +620,7 @@ async function applyQuiz(
       sql`lower(${schema.questionBanks.name}) = ${key(bankName)}`
     ),
   });
+  if (!bank && def.fromBank) throw new Error(`no bank "${bankName}" to build from`);
   if (!bank) {
     [bank] = await db
       .insert(schema.questionBanks)
@@ -602,6 +631,18 @@ async function applyQuiz(
       .update(schema.questionBanks)
       .set({ openPractice: true })
       .where(eq(schema.questionBanks.id, bank.id));
+  }
+
+  if (def.fromBank) {
+    const live = await liveByExternalId(bank.id, def.fromBank);
+    const missing = def.fromBank.filter((e) => !live.has(key(e)));
+    if (missing.length) throw new Error(`not in bank "${bankName}": ${missing.join(", ")}`);
+    const questionIds = def.fromBank.map((e) => live.get(key(e))!);
+    return {
+      bankId: bank.id,
+      questions: questionIds.length,
+      ...(await buildAssessment(def, bank.id, teacherId, courseId, questionIds, errors)),
+    };
   }
 
   const csvText = readFileSync(join(root, def.name, "questions.csv"), "utf8");
@@ -652,6 +693,44 @@ async function applyQuiz(
     retired = gone.length;
   }
 
+  return {
+    bankId: bank.id,
+    imported: result.counts,
+    questions: questionIds.length,
+    ...(def.replaceBank ? { retired } : {}),
+    ...(await buildAssessment(def, bank.id, teacherId, courseId, questionIds, errors)),
+  };
+}
+
+/** The live question for each external_id in the bank (an old version has lost its external_id). */
+async function liveByExternalId(bankId: string, externalIds: string[]) {
+  const rows = externalIds.length
+    ? await db
+        .select({ id: schema.questions.id, externalId: schema.questions.externalId })
+        .from(schema.questions)
+        .where(
+          and(
+            eq(schema.questions.bankId, bankId),
+            eq(schema.questions.isArchived, false),
+            inArray(sql`lower(${schema.questions.externalId})`, externalIds.map(key))
+          )
+        )
+    : [];
+  return new Map(rows.map((r) => [key(r.externalId!), r.id]));
+}
+
+/**
+ * Shelve the bank and the assessment under the pack's unit, make or update the assessment from
+ * `questionIds` in order, and assign it to the pack's classes.
+ */
+async function buildAssessment(
+  def: PackDefinition,
+  bankId: string,
+  teacherId: string,
+  courseId: string,
+  questionIds: string[],
+  errors: string[]
+): Promise<{ unitId: string | null; assessmentId: string | null; assignedTo: string[] }> {
   // The shelf: resolved after the import so a unit the CSV just created counts.
   let unitId: string | null = null;
   if (def.unit) {
@@ -670,7 +749,7 @@ async function applyQuiz(
     await db
       .update(schema.questionBanks)
       .set({ unitId })
-      .where(and(eq(schema.questionBanks.id, bank.id), isNull(schema.questionBanks.unitId)));
+      .where(and(eq(schema.questionBanks.id, bankId), isNull(schema.questionBanks.unitId)));
 
   let assessmentId: string | null = null;
   const assignments: string[] = [];
@@ -791,15 +870,7 @@ async function applyQuiz(
     }
   }
 
-  return {
-    bankId: bank.id,
-    unitId,
-    imported: result.counts,
-    questions: questionIds.length,
-    ...(def.replaceBank ? { retired } : {}),
-    assessmentId,
-    assignedTo: assignments,
-  };
+  return { unitId, assessmentId, assignedTo: assignments };
 }
 
 /** A set's or an activity's title and its former ones, for finding the row a pack made earlier. */
