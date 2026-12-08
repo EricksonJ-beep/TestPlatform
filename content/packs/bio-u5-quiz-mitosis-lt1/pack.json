@@ -1,5 +1,11 @@
 {
   "name": "bio-u5-quiz-mitosis-lt1",
+  "revision": 2,
+  "revisionOnly": [
+    "BIO-U5LT1Q-011",
+    "BIO-U5LT1Q-012",
+    "BIO-U5LT1Q-013"
+  ],
   "teacherEmail": "EricksonJ@cadott.k12.wi.us",
   "course": "Biology B",
   "unit": "Unit 5 · Cell Growth & Division",
@@ -7,7 +13,8 @@
   "assessment": {
     "title": "Unit 5 Quiz LT1: Mitosis",
     "type": "formative",
-    "instructions": "10 questions, one point each, on modeling mitosis and why it matters for cell growth and development (LT1): the phases of mitosis, interphase, chromosome counts, cytokinesis, and the reasons organisms undergo mitosis. Your best attempt counts."
+    "instructions": "13 questions, one point each, on modeling mitosis and why it matters for cell growth and development (LT1): the phases of mitosis, interphase, chromosome counts, cytokinesis, and the reasons organisms undergo mitosis. The last three questions show a picture of a cell; name the phase it is in. Your best attempt counts.",
+    "addNewQuestions": true
   },
   "assign": []
 }
