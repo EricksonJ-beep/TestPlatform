@@ -20,7 +20,7 @@
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { and, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { parseCsvRecords } from "@/lib/csv";
 import { parseQuestionRecords } from "@/lib/import/question-csv";
@@ -86,6 +86,14 @@ export type PackDefinition = {
     retakePools?: Record<string, string>;
     /** Questions a retake draws per target from its retake pool; default 10. */
     retakeDrawCount?: number;
+    /**
+     * Formative or practice only (Jon, Dec 8 2026: three picture questions added to the live Unit 5
+     * mitosis quiz). When the assessment already exists, questions this apply imported that are not
+     * on it yet go at the end of its last section, and its instructions are reset to the pack's.
+     * Questions already on it, and any the teacher removed in the builder that this apply did not
+     * import, are left as they are. Pair it with a revision and revisionOnly listing the new rows.
+     */
+    addNewQuestions?: boolean;
   };
   assign?: {
     class: string;
@@ -472,6 +480,53 @@ async function syncRetakePools(def: PackDefinition, teacherId: string): Promise<
   return set;
 }
 
+/**
+ * Put the imported questions that are not on the assessment yet at the end of its last section
+ * (`addNewQuestions`), and reset its instructions to the pack's.
+ */
+async function addNewQuestions(
+  assessmentId: string,
+  questionIds: string[],
+  instructions: string | undefined
+): Promise<void> {
+  const sections = await db
+    .select({ id: schema.assessmentSections.id })
+    .from(schema.assessmentSections)
+    .where(eq(schema.assessmentSections.assessmentId, assessmentId))
+    .orderBy(asc(schema.assessmentSections.sortOrder));
+  const last = sections.at(-1);
+  if (!last) return;
+  const on = await db
+    .select({
+      questionId: schema.assessmentQuestions.questionId,
+      sortOrder: schema.assessmentQuestions.sortOrder,
+      sectionId: schema.assessmentQuestions.sectionId,
+    })
+    .from(schema.assessmentQuestions)
+    .where(
+      inArray(
+        schema.assessmentQuestions.sectionId,
+        sections.map((x) => x.id)
+      )
+    );
+  const have = new Set(on.map((q) => q.questionId));
+  const fresh = questionIds.filter((id) => !have.has(id));
+  if (fresh.length) {
+    const next =
+      Math.max(-1, ...on.filter((q) => q.sectionId === last.id).map((q) => q.sortOrder)) + 1;
+    await db
+      .insert(schema.assessmentQuestions)
+      .values(
+        fresh.map((questionId, i) => ({ sectionId: last.id, questionId, sortOrder: next + i }))
+      );
+  }
+  if (instructions !== undefined)
+    await db
+      .update(schema.assessments)
+      .set({ instructions })
+      .where(eq(schema.assessments.id, assessmentId));
+}
+
 /** Create or update the pack's learning targets (by code) and their units (by name). */
 async function upsertTargets(
   targets: NonNullable<PackDefinition["targets"]>,
@@ -660,6 +715,11 @@ async function applyQuiz(
                   )
                 )
               );
+      }
+      if (def.assessment.addNewQuestions) {
+        if (def.assessment.type === "summative")
+          errors.push("addNewQuestions works on a formative or practice assessment; nothing added");
+        else await addNewQuestions(existing.id, questionIds, def.assessment.instructions);
       }
       if (unitId)
         await db

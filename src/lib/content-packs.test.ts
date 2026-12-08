@@ -1764,6 +1764,72 @@ describe("content packs", () => {
     expect(await onTest()).toEqual(["How many? v1", "New: ___ v2"]);
   });
 
+  it("addNewQuestions: a revision puts its new questions at the end of a live quiz and leaves the rest", async () => {
+    const root = mkdtempSync(join(tmpdir(), "bloom-packs-"));
+    const name = "test-add-new-questions-pack";
+    mkdirSync(join(root, name));
+    const head = "external_id,course,learning_target,type,stem,correct,points,explanation";
+    const row = (n: number) =>
+      `AN-${n},Physical Science A,U1.LT2,numeric,Question ${n}?,${n},1,${n}.`;
+    const def = {
+      name,
+      teacherEmail: "EricksonJ@cadott.k12.wi.us",
+      course: "Physical Science A",
+      bank: "PS · Add-new bank",
+      assessment: { title: "Add-new quiz", type: "formative" as const, instructions: "Two." },
+    };
+    writeFileSync(join(root, name, "questions.csv"), [head, row(1), row(2)].join("\n"));
+    const first = await applyPack(def, root);
+    const assessmentId = (first as unknown as { summary: { assessmentId: string } }).summary
+      .assessmentId;
+    const onQuiz = async () =>
+      (
+        await db
+          .select({ stem: schema.questions.stem, version: schema.questions.version })
+          .from(schema.assessmentQuestions)
+          .innerJoin(
+            schema.assessmentSections,
+            eq(schema.assessmentQuestions.sectionId, schema.assessmentSections.id)
+          )
+          .innerJoin(
+            schema.questions,
+            eq(schema.assessmentQuestions.questionId, schema.questions.id)
+          )
+          .where(eq(schema.assessmentSections.assessmentId, assessmentId))
+          .orderBy(schema.assessmentQuestions.sortOrder)
+      ).map((q) => `${q.stem} v${q.version}`);
+    expect(await onQuiz()).toEqual(["Question 1? v1", "Question 2? v1"]);
+
+    writeFileSync(
+      join(root, name, "questions.csv"),
+      [head, row(1), row(2), row(3), row(4)].join("\n")
+    );
+    const out = await applyPack(
+      {
+        ...def,
+        revision: 2,
+        revisionOnly: ["AN-3", "AN-4"],
+        assessment: { ...def.assessment, instructions: "Four.", addNewQuestions: true },
+      },
+      root
+    );
+    expect(out).toMatchObject({
+      status: "applied",
+      summary: { imported: { inserted: 2, updated: 0 }, assessmentId },
+    });
+    expect(await onQuiz()).toEqual([
+      "Question 1? v1",
+      "Question 2? v1",
+      "Question 3? v1",
+      "Question 4? v1",
+    ]);
+    const quiz = await db.query.assessments.findFirst({
+      columns: { instructions: true },
+      where: eq(schema.assessments.id, assessmentId),
+    });
+    expect(quiz?.instructions).toBe("Four.");
+  });
+
   it("no real pack puts a measurement unit in the CSV's course-unit column", () => {
     for (const def of listPacks()) {
       const file = join(process.cwd(), "content", "packs", def.name, "questions.csv");
