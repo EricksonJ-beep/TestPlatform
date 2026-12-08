@@ -595,11 +595,49 @@ describe("content packs", () => {
     expect(lp2Out.status).toBe("applied");
     if (lp2Out.status === "applied")
       expect(lp2Out.summary).toMatchObject({ questions: 50, assignedTo: [], errors: [] });
+    // Dec 8 2026: shelved under Tests and renamed "(Complete)" beside its two halves.
     expect(
       await db.query.assessments.findFirst({
-        where: eq(schema.assessments.title, "Lab Practical II"),
+        where: eq(schema.assessments.title, "Lab Practical II (Complete)"),
       })
-    ).toMatchObject({ type: "formative", attemptLimit: 1, isPublished: true });
+    ).toMatchObject({ type: "summative", attemptLimit: 1, isPublished: true });
+    // Lab Practical 2.1 (before Christmas break) and 2.2 (after): the same questions, imported
+    // once, split by topic; tests grouped by learning target, one try each.
+    const onLab = async (title: string) => {
+      const a = (await db.query.assessments.findFirst({
+        where: eq(schema.assessments.title, title),
+      }))!;
+      expect(a).toMatchObject({ type: "summative", attemptLimit: 1, isPublished: true });
+      return (
+        await db
+          .select({ externalId: schema.questions.externalId })
+          .from(schema.assessmentQuestions)
+          .innerJoin(
+            schema.assessmentSections,
+            eq(schema.assessmentQuestions.sectionId, schema.assessmentSections.id)
+          )
+          .innerJoin(
+            schema.questions,
+            eq(schema.assessmentQuestions.questionId, schema.questions.id)
+          )
+          .where(eq(schema.assessmentSections.assessmentId, a.id))
+      )
+        .map((q) => q.externalId!)
+        .sort();
+    };
+    const after = [5, 11, 15, 19, 24, 26, 27, 28, 29, 30, 36, 48, 50];
+    const lp2Id = (n: number) => `ANAT-LP2-${String(n).padStart(3, "0")}`;
+    expect(await onLab("Lab Practical 2.2")).toEqual(after.map(lp2Id));
+    expect(await onLab("Lab Practical 2.1")).toEqual(
+      Array.from({ length: 50 }, (_, i) => i + 1)
+        .filter((n) => !after.includes(n))
+        .map(lp2Id)
+    );
+    for (const half of ["anatomy-u3-test-lab-practical-2-1", "anatomy-u3-test-lab-practical-2-2"])
+      expect(first.find((o) => o.name === half)).toMatchObject({
+        status: "applied",
+        summary: { errors: [] },
+      });
     const lp2Qs = await db
       .select()
       .from(schema.questions)
@@ -1257,6 +1295,56 @@ describe("content packs", () => {
     expect(
       await db.select().from(schema.questions).where(eq(schema.questions.bankId, bank.id))
     ).toHaveLength(32);
+  });
+  it("formerType: an assessment the pack first built as a quiz is moved under Tests on deploy", async () => {
+    const lp2 = (await db.query.assessments.findFirst({
+      where: eq(schema.assessments.title, "Lab Practical II (Complete)"),
+    }))!;
+    // As live before Dec 8 2026: the old title, a quiz.
+    await db
+      .update(schema.assessments)
+      .set({ title: "Lab Practical II", type: "formative" })
+      .where(eq(schema.assessments.id, lp2.id));
+    const out = await applyAllPacks();
+    expect(out.find((o) => o.name === "anatomy-u3-test-lab-practical-2")).toMatchObject({
+      status: "already_applied",
+      renamed: [
+        'assessment "Lab Practical II" → "Lab Practical II (Complete)"',
+        'assessment "Lab Practical II (Complete)" formative → summative',
+      ],
+    });
+    expect(
+      await db.query.assessments.findFirst({ where: eq(schema.assessments.id, lp2.id) })
+    ).toMatchObject({ title: "Lab Practical II (Complete)", type: "summative" });
+    // A teacher's later choice is left alone: only the former type is changed.
+    await db
+      .update(schema.assessments)
+      .set({ type: "practice" })
+      .where(eq(schema.assessments.id, lp2.id));
+    await applyAllPacks();
+    expect(
+      (await db.query.assessments.findFirst({ where: eq(schema.assessments.id, lp2.id) }))!.type
+    ).toBe("practice");
+  });
+  it("fromBank: skipped, and tried again next deploy, while a listed question is not in the bank", async () => {
+    // applyAllPacks reports the throw as "skipped" with this reason.
+    const out = applyPack({
+      name: "test-from-bank-missing",
+      teacherEmail: "EricksonJ@cadott.k12.wi.us",
+      course: "Anatomy and Physiology",
+      bank: "AP · Lab Practicals · Lab Practical II",
+      fromBank: ["ANAT-LP2-001", "ANAT-LP2-999"],
+      assessment: { title: "Never made", type: "summative" },
+    });
+    await expect(out).rejects.toThrow("ANAT-LP2-999");
+    expect(
+      await db.query.contentPacks.findFirst({
+        where: eq(schema.contentPacks.name, "test-from-bank-missing"),
+      })
+    ).toBeUndefined();
+    expect(
+      await db.query.assessments.findFirst({ where: eq(schema.assessments.title, "Never made") })
+    ).toBeUndefined();
   });
   it("creates an activity when none exists, and keeps it a draft when no target code matches", async () => {
     const base = {
