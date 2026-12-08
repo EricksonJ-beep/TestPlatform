@@ -1,0 +1,13 @@
+{
+  "name": "bio-u1-quiz-lt2",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Biology A",
+  "unit": "Unit 1 · The Science of Biology",
+  "bank": "Bio · Unit 1 Quiz: LT2",
+  "assessment": {
+    "title": "Unit 1 Quiz LT2: Living vs. Non-living",
+    "type": "formative",
+    "instructions": "Ten questions on living and nonliving things (LT2): biotic and abiotic factors and the characteristics of life. Two questions use a picture of a pond; one asks you to choose all the answers that apply. Your best attempt counts."
+  },
+  "assign": []
+}
