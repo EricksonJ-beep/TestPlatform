@@ -1,0 +1,13 @@
+{
+  "name": "bio-u1-quiz-lt1",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Biology A",
+  "unit": "Unit 1 · The Science of Biology",
+  "bank": "Bio · Unit 1 Quiz: LT1",
+  "assessment": {
+    "title": "Unit 1 Quiz LT1: Design a Controlled Experiment",
+    "type": "formative",
+    "instructions": "Ten questions on designing a controlled experiment (LT1): control and experimental groups, independent and dependent variables, and constants. Two questions use a picture of an experiment. Your best attempt counts."
+  },
+  "assign": []
+}
