@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { RichText } from "@/components/rich-text";
 import { TargetChip } from "@/components/targets/target-chip";
 import type { BankQuestionRow } from "@/lib/queries/banks";
+import { SCREEN_FIT_IMAGE } from "@/components/questions/question-media";
 
 /**
  * A question as a student sees it (PLAN.md §5 screen 3): stem at 15px, media in
@@ -47,7 +48,7 @@ export function QuestionView({
       {q.mediaUrl ? (
         <div className="mt-3 rounded-lg bg-brand-soft p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={q.mediaUrl} alt="" className="max-h-80 max-w-full rounded-md bg-white" />
+          <img src={q.mediaUrl} alt="" className={SCREEN_FIT_IMAGE} />
         </div>
       ) : null}
       {q.videoUrl ? (

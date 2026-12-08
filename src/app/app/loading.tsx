@@ -1,5 +1,5 @@
-import { PageLoading } from "@/components/page-loading";
+import { TeacherHomeSkeleton } from "@/components/skeletons";
 
-export default function TeacherLoading() {
-  return <PageLoading rows={5} />;
+export default function AppLoading() {
+  return <TeacherHomeSkeleton />;
 }

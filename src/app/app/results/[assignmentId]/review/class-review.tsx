@@ -7,6 +7,7 @@ import { cn } from "cn";
 import type { ClassReviewItem } from "@/lib/queries/results";
 import { RichText } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
+import { SCREEN_FIT_IMAGE } from "@/components/questions/question-media";
 
 const HARD_MAX = 0.5;
 
@@ -150,7 +151,7 @@ function ReviewCard({
       {item.mediaUrl ? (
         <div className="mt-3 rounded-lg bg-brand-soft p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.mediaUrl} alt="" className="max-h-96 max-w-full rounded-md bg-white" />
+          <img src={item.mediaUrl} alt="" className={SCREEN_FIT_IMAGE} />
         </div>
       ) : null}
 
@@ -182,7 +183,9 @@ function ReviewCard({
                     {String.fromCharCode(65 + i)}
                   </span>
                   <RichText text={o.content} as="span" className="flex-1" />
-                  {right ? <Check className="size-5 shrink-0 text-success-foreground" aria-hidden /> : null}
+                  {right ? (
+                    <Check className="size-5 shrink-0 text-success-foreground" aria-hidden />
+                  ) : null}
                   <span className="shrink-0 text-sm text-muted-foreground tabular">
                     {o.picked} · {share}%
                   </span>
@@ -240,9 +243,7 @@ function ReviewCard({
       )}
 
       {item.blank > 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground tabular">
-          {item.blank} left it blank
-        </p>
+        <p className="mt-3 text-sm text-muted-foreground tabular">{item.blank} left it blank</p>
       ) : null}
       {reveal && item.explanation ? (
         <div className="mt-4 rounded-lg bg-muted px-4 py-3 text-base">
