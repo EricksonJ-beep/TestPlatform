@@ -1,0 +1,13 @@
+{
+  "name": "bio-u5-quiz-karyotypes-lt3",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Biology B",
+  "unit": "Unit 5 · Cell Growth & Division",
+  "bank": "Bio · Unit 5 Quiz: LT3",
+  "assessment": {
+    "title": "Unit 5 Quiz LT3: Karyotypes and Inheritance",
+    "type": "formative",
+    "instructions": "15 questions, one point each, on karyotypes and inheritance patterns (LT3): reading a karyotype, autosomes and sex chromosomes, trisomies and monosomies, and how sex is inherited. Five questions use a karyotype picture. Your best attempt counts."
+  },
+  "assign": []
+}

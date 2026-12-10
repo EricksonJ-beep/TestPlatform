@@ -1,0 +1,13 @@
+{
+  "name": "bio-u5-quiz-cancer-lt4",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Biology B",
+  "unit": "Unit 5 · Cell Growth & Division",
+  "bank": "Bio · Unit 5 Quiz: LT4",
+  "assessment": {
+    "title": "Unit 5 Quiz LT4: Cancer and Cell Division",
+    "type": "formative",
+    "instructions": "15 questions, one point each, on cancer and its relationship to cell division (LT4): cell cycle checkpoints, oncogenes and tumor suppressor genes, benign and malignant tumors, metastasis, and carcinogens. Five questions use a picture or graph. Your best attempt counts."
+  },
+  "assign": []
+}
