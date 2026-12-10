@@ -1,0 +1,13 @@
+{
+  "name": "bio-u5-quiz-meiosis-lt2",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Biology B",
+  "unit": "Unit 5 · Cell Growth & Division",
+  "bank": "Bio · Unit 5 Quiz: LT2",
+  "assessment": {
+    "title": "Unit 5 Quiz LT2: Meiosis",
+    "type": "formative",
+    "instructions": "15 questions, one point each, on modeling meiosis and why it matters for sexual reproduction (LT2): the phases of meiosis I and II, chromosome counts in gametes, crossing over, fertilization, and nondisjunction. Four questions use a picture. Your best attempt counts."
+  },
+  "assign": []
+}
