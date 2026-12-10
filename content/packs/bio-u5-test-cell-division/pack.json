@@ -1,0 +1,20 @@
+{
+  "name": "bio-u5-test-cell-division",
+  "teacherEmail": "EricksonJ@cadott.k12.wi.us",
+  "course": "Biology B",
+  "unit": "Unit 5 · Cell Growth & Division",
+  "bank": "Bio · Unit 5 Test: Cell Growth & Division",
+  "assessment": {
+    "title": "Unit 5 Test: Cell Growth & Division",
+    "type": "summative",
+    "instructions": "32 questions, one point each, on Unit 5: mitosis and the cell cycle (LT1), meiosis and sexual reproduction (LT2), karyotypes and chromosome abnormalities (LT3), and cancer and cell division (LT4). Three questions use a picture.",
+    "retakePools": {
+      "U5.LT1": "Bio U5.LT1 Retake Pool",
+      "U5.LT2": "Bio U5.LT2 Retake Pool",
+      "U5.LT3": "Bio U5.LT3 Retake Pool",
+      "U5.LT4": "Bio U5.LT4 Retake Pool"
+    },
+    "retakeDrawCount": 10
+  },
+  "assign": []
+}
