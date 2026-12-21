@@ -562,7 +562,7 @@ function VideoBody({
                 if (player) tick(player.getCurrentTime(), player.getDuration());
               }, 500);
             },
-            // 2 bad id, 5 HTML5 error, 100 removed or private, 101/150 embedding blocked
+            // 2 bad id, 5 HTML5 error, 100 removed or private, 101/150/151 embedding blocked
             // (Restricted Mode lands here too).
             onError: (e) => {
               setBroken(true);

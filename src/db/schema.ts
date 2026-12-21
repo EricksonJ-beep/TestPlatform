@@ -1623,7 +1623,7 @@ export const relearningVideoFlags = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     assignmentId: uuid("assignment_id").references(() => assignments.id, { onDelete: "set null" }),
-    /** The player's error code (YouTube: 2, 5, 100, 101 or 150). */
+    /** The player's error code (YouTube: 2, 5, 100, 101, 150 or 151). */
     errorCode: text("error_code"),
     hits: integer("hits").default(1).notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),

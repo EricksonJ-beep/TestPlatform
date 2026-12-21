@@ -577,7 +577,7 @@ export type VideoFlagRow = {
   /** Students it failed for since it was last marked fixed. */
   students: number;
   hits: number;
-  /** The player's error codes (YouTube 101/150: embedding blocked, e.g. Restricted Mode). */
+  /** The player's error codes (YouTube 101/150/151: embedding blocked, e.g. Restricted Mode). */
   errorCodes: string[];
   lastSeenAt: Date;
 };
