@@ -638,6 +638,29 @@ describe("content packs", () => {
         status: "applied",
         summary: { errors: [] },
       });
+    // Practice Lab Practical 2.1 (Dec 21 2026): 17 typed picture stations from the Unit 3 lab
+    // quiz photos, open in the student Practice tab with no assignment, every station each round.
+    expect(first.find((o) => o.name === "anatomy-u3-practice-lab-practical-2-1")).toMatchObject({
+      status: "applied",
+      summary: { questions: 17, errors: [] },
+    });
+    const plp = (await db.query.practiceSets.findFirst({
+      where: eq(schema.practiceSets.title, "Practice Lab Practical 2.1"),
+    }))!;
+    expect(plp).toMatchObject({ isPublished: true, drawCount: 17 });
+    const plpQs = await db
+      .select()
+      .from(schema.questions)
+      .where(eq(schema.questions.bankId, plp.bankId!));
+    expect(plpQs).toHaveLength(17);
+    expect(
+      plpQs.every(
+        (q) =>
+          q.type === "fill_blank" &&
+          !!q.hint &&
+          existsSync(join(process.cwd(), "public", q.mediaUrl!))
+      )
+    ).toBe(true);
     const lp2Qs = await db
       .select()
       .from(schema.questions)
