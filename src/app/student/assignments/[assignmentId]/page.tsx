@@ -102,7 +102,7 @@ export default async function StudentAssignmentPage({
           path: a.path,
           assignmentId: a.id,
           type: a.type === "summative" ? "summative" : "formative",
-          correctionsAttemptId: a.corrections?.attemptId ?? null,
+          correctionsAttemptId: a.pathFirstAttemptId ?? a.corrections?.attemptId ?? null,
           cycle: a.cycle,
           attemptsUsed: a.attemptsUsed,
           attemptsAllowed: a.attemptsAllowed,

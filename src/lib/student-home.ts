@@ -62,6 +62,8 @@ export type ToDoAssignment = Pick<
   retake: Pick<RetakeStatus, "targets" | "plan"> | null;
   /** The relearning path (R5): the to-do row comes from its Next step. */
   path?: StudentAssignment["path"];
+  /** Attempt 1, where the path's corrections are: the row's "Do corrections" links there. */
+  pathFirstAttemptId?: StudentAssignment["pathFirstAttemptId"];
   /** "Keep my 80%" (decision 28): the optional retake no longer shows. */
   kept?: boolean;
 };
@@ -330,7 +332,7 @@ function rowsFor(a: ToDoAssignment, buildable: ReadonlySet<string>): ToDoRow[] {
       path: a.path,
       assignmentId: a.id,
       type: a.type === "summative" ? "summative" : "formative",
-      correctionsAttemptId: c?.attemptId ?? null,
+      correctionsAttemptId: a.pathFirstAttemptId ?? c?.attemptId ?? null,
       cycle: a.cycle,
       attemptsUsed: a.attemptsUsed,
       attemptsAllowed: a.attemptsAllowed,

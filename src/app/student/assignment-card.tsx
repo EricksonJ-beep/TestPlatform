@@ -114,7 +114,7 @@ export function AssignmentCard({ a }: { a: StudentAssignment }) {
           path: a.path,
           assignmentId: a.id,
           type: a.type === "summative" ? "summative" : "formative",
-          correctionsAttemptId: c?.attemptId ?? null,
+          correctionsAttemptId: a.pathFirstAttemptId ?? c?.attemptId ?? null,
           cycle: a.cycle,
           attemptsUsed: a.attemptsUsed,
           attemptsAllowed: a.attemptsAllowed,
