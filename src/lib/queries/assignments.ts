@@ -232,6 +232,12 @@ export type StudentAssignment = {
    * each target's steps, raises and counting percent, for the step path (R5). Null otherwise.
    */
   path?: PathState | null;
+  /**
+   * Attempt 1's id when the assignment is on the path: the attempt the path's corrections are on
+   * (decision 32). The step path's "Do corrections" links here, not to the latest attempt, which
+   * after a per-target retake has nothing to correct (Dec 22 2026).
+   */
+  pathFirstAttemptId?: string | null;
   /** "Keep my 80%" (decision 28, R5): chosen since the latest attempt; the retake stays open. */
   kept?: boolean;
 };
@@ -421,7 +427,8 @@ export async function listStudentAssignments(
         );
         const corrections = summaries.get(r.id) ?? null;
         const retake = retakes.get(r.id) ?? null;
-        const path = paths.get(pathKey(r.id, studentId))?.state ?? null;
+        const pathCtx = paths.get(pathKey(r.id, studentId)) ?? null;
+        const path = pathCtx?.state ?? null;
         const cvtcRules = !!cvtcRaw;
         const firstPercent = firstPercentRaw === null ? null : Number(firstPercentRaw);
         const finalPct = finalPercent === null ? null : Number(finalPercent);
@@ -469,6 +476,7 @@ export async function listStudentAssignments(
         return {
           ...r,
           path,
+          pathFirstAttemptId: pathCtx?.firstAttemptId ?? null,
           kept:
             !!keptAt &&
             (!lastSubmittedAt || new Date(keptAt).getTime() > new Date(lastSubmittedAt).getTime()),

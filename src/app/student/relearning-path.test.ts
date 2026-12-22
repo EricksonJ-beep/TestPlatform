@@ -49,7 +49,7 @@ import { saveCorrection, submitCorrections } from "./corrections/actions";
 
 type Q = { id: string; right: string; wrong: string };
 type Lt = "lt1" | "lt2" | "lt3" | "lt4" | "bio1" | "ap1";
-type Asg = "quiz" | "mixed" | "test" | "bioQuiz" | "apQuiz";
+type Asg = "quiz" | "mixed" | "test" | "bioQuiz" | "apQuiz" | "test3";
 const ids = {
   teacher: "",
   ava: "",
@@ -59,6 +59,7 @@ const ids = {
   eve: "",
   fay: "",
   gus: "",
+  hal: "",
   cls: "",
   lt: {} as Record<Lt, string>,
   q: {} as Record<Lt, Q[]>,
@@ -177,7 +178,7 @@ async function passCheck(studentId: string, key: Asg, targets: Lt[], bundleId: s
 }
 
 beforeAll(async () => {
-  const [t, ava, ben, cal, dee, eve, fay, gus] = await db
+  const [t, ava, ben, cal, dee, eve, fay, gus, hal] = await db
     .insert(schema.users)
     .values([
       { email: "t@t", passwordHash: "x", role: "teacher", firstName: "Jon", lastName: "E" },
@@ -188,6 +189,7 @@ beforeAll(async () => {
       { email: "1005@s", passwordHash: "x", role: "student", firstName: "Eve", lastName: "E" },
       { email: "1006@s", passwordHash: "x", role: "student", firstName: "Fay", lastName: "F" },
       { email: "1007@s", passwordHash: "x", role: "student", firstName: "Gus", lastName: "G" },
+      { email: "1008@s", passwordHash: "x", role: "student", firstName: "Hal", lastName: "H" },
     ])
     .returning();
   Object.assign(ids, {
@@ -199,6 +201,7 @@ beforeAll(async () => {
     eve: eve.id,
     fay: fay.id,
     gus: gus.id,
+    hal: hal.id,
   });
   const day = 86_400_000;
   const [ps, bio, ap] = await db
@@ -280,6 +283,7 @@ beforeAll(async () => {
     { classId: cls.id, studentId: cal.id },
     { classId: cls.id, studentId: fay.id },
     { classId: cls.id, studentId: gus.id },
+    { classId: cls.id, studentId: hal.id },
     { classId: bioCls.id, studentId: dee.id },
     { classId: apCls.id, studentId: eve.id },
   ]);
@@ -348,9 +352,21 @@ beforeAll(async () => {
         attemptsAllowed: 3,
         opensAt,
       },
+      {
+        ownerId: t.id,
+        classId: cls.id,
+        assessmentId: await assessment(ps.id, "summative", "Unit 3 Test (3 attempts)", [
+          "lt1",
+          "lt2",
+          "lt3",
+          "lt4",
+        ]),
+        attemptsAllowed: 3,
+        opensAt,
+      },
     ])
     .returning();
-  const asgKeys: Asg[] = ["quiz", "mixed", "test", "bioQuiz", "apQuiz"];
+  const asgKeys: Asg[] = ["quiz", "mixed", "test", "bioQuiz", "apQuiz", "test3"];
   ids.asg = Object.fromEntries(asgKeys.map((k, i) => [k, rows[i].id])) as Record<Asg, string>;
 });
 
@@ -645,6 +661,41 @@ describe("the test retake picker: Full test or Custom (R6, S3)", () => {
       ok: false,
       status: 409,
     });
+  });
+});
+
+describe("adding a target after a per-target retake (Dec 22 2026)", () => {
+  it('"Do corrections" opens attempt 1\'s corrections, not the retake, which has none', async () => {
+    // Attempt 1: LT2 below the line, LT3 at 80%. Corrections, relearning and a check on LT2.
+    const first = await take(ids.hal, "test3", { lt1: 5, lt2: 3, lt3: 4, lt4: 5 });
+    await correct(ids.hal, first);
+    const bundleId = await relearn(ids.hal, "test3", ["lt2"]);
+    await passCheck(ids.hal, "test3", ["lt2"], bundleId);
+    // Attempt 2 retakes LT2 alone, at 100%: nothing on it to correct.
+    const second = await take(ids.hal, "test3", { lt2: 5 });
+    expect((await getCorrectionsSummary(second))?.needed ?? 0).toBe(0);
+
+    // Then the student adds LT3 (80%) to go higher: its corrections are on attempt 1.
+    as(ids.hal, "student");
+    await ok(setRetakeOptIn(ids.asg.test3, ids.lt.lt3, true));
+    const c = await card(ids.hal, "test3");
+    expect(c.pathFirstAttemptId).toBe(first);
+    // The latest attempt has nothing to correct, so its summary can't supply the link.
+    expect(c.corrections?.attemptId ?? null).not.toBe(first);
+
+    const row = buildStudentToDo({ assignments: [c] });
+    const corrections = [...row.todo, ...row.higher].find(
+      (r) => r.assignmentId === ids.asg.test3 && r.action?.kind === "link"
+    )!;
+    expect(corrections.action).toMatchObject({
+      label: "Do corrections",
+      href: `/student/corrections/${first}`,
+    });
+
+    // The corrections on attempt 1 can still be done with attempt 2 in, and unlock the retake.
+    await refused(startAttempt(ids.asg.test3, null), /Finish your corrections on U3\.LT3 first/);
+    await correct(ids.hal, first);
+    await ok(startAttempt(ids.asg.test3, null));
   });
 });
 
